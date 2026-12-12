@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ツリーと同じパレット（lib/tree/palette.ts と同じ色） */
+@theme {
+  --color-night: #101e30;
+  --color-night-accent: #17283a;
+  --color-snow: #edf3ee;
+  --color-snow-dark: #506579;
+  --color-snow-particle: #d6e1e8;
+  --color-snow-shadow: #b0c4cc;
+
+  --color-leaf-shadow: #164936;
+  --color-leaf-dark: #24613e;
+  --color-leaf: #35834b;
+  --color-leaf-light: #5ba95d;
+  --color-leaf-highlight: #9bd57e;
+
+  --color-gold: #f3c85c;
+  --color-ornament-red: #d96b63;
+  --color-ornament-blue: #aac8ed;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-dotgothic), sans-serif;
+  --font-mono: var(--font-dotgothic), monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* 地平線のグラデーションは雪の地面（components/snowy-ground.tsx）と一緒に描く */
+  background: var(--color-night);
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+  /* 太字はないので、ドットが潰れる疑似的な太字を作らせない */
+  font-synthesis: none;
+}
+
+/* 降る雪。遠くの小さい雪はゆっくり、近くの大きい雪は速く落ちる */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/snow.svg"), url("/snow.svg");
+  background-size: 480px 480px, 960px 960px;
+  background-position: 0 0, 240px 0;
+  image-rendering: pixelated;
+  animation: snowfall 60s linear infinite;
+}
+
+@keyframes snowfall {
+  to {
+    background-position: 0 480px, 240px 1920px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* プレゼントを開けたときにカードが飛び出す */
+@keyframes present-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.9);
+  }
 }
