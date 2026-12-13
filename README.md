@@ -1,14 +1,16 @@
 # Commitmas Tree
 
-GitHub のユーザー名を入れると、その人の今年のコントリビューションから、ドット絵のクリスマスツリーが育ちます。
+English | [日本語](README.ja.md)
 
-- 活動するほど、木が高く育ち、飾りが増えます。
-- 木の下のプレゼントを開けると、今年の記録が見られます。
-- 別の形での作り直しや、PNG での保存ができます。
+Enter a GitHub username, and a pixel-art Christmas tree grows from that person's contributions this year.
 
-## 動かし方
+- The more you contribute, the taller the tree grows and the more decorations it gets.
+- Open the presents under the tree to see your stats for the year.
+- Regrow the tree in a new shape, or save it as a PNG.
 
-`.env.local` に GitHub のトークンを書いて、開発サーバーを起動します。
+## Getting started
+
+Put a GitHub token in `.env.local`, then start the dev server.
 
 ```bash
 GITHUB_TOKEN=github_pat_xxxxxxxx
@@ -18,9 +20,7 @@ GITHUB_TOKEN=github_pat_xxxxxxxx
 npm install
 npm run dev
 ```
-## Disclaimer / 免責事項
+
+## Disclaimer
 
 This is an independent project and is not affiliated with or endorsed by GitHub.
-
-本プロジェクトは個人開発による非公式のプロジェクトであり、
-GitHubとの提携関係はなく、GitHubによる公式な承認を受けたものでもありません。
