@@ -16,6 +16,7 @@ export type Messages = {
     growthNote: string;
     privacyTitle: string;
     privacy: string[];
+    disclaimer: string;
   };
   /** トークンの設定ミスなど、開発者向けの詳細はサーバーのログに出す */
   errors: Record<ContributionsError, string>;
@@ -69,10 +70,12 @@ const ja: Messages = {
     privacyTitle: "データの扱い",
     privacy: [
       "入力したユーザー名は、GitHub で公開されている活動を取得するためだけに使います。",
-      "取得した結果は、表示を速くするためにサーバーに数時間だけ保存します。",
+      "取得した結果は、表示を速くするためにサーバーに最長 1 日保存します。",
       "ユーザー名は URL に入るため、ホスティング先のアクセスログに残ることがあります。",
       "cookie は選んだ言語を覚えるためだけに使います。アクセス解析や広告は使っていません。",
     ],
+    disclaimer:
+      "このサイトは個人開発の非公式なもので、GitHub との提携関係はなく、GitHub が承認したものでもありません。",
   },
   errors: {
     INVALID_USERNAME: "ユーザー名の形式が正しくありません。",
@@ -132,10 +135,11 @@ const en: Messages = {
     privacyTitle: "Your data",
     privacy: [
       "The username you enter is only used to fetch public activity from GitHub.",
-      "Results are kept on the server for a few hours to load faster.",
+      "Results are kept on the server for up to a day to load faster.",
       "The username is part of the URL, so it may appear in the hosting provider's access logs.",
       "The only cookie remembers your language. There's no analytics or advertising.",
     ],
+    disclaimer: "This is an independent project and is not affiliated with or endorsed by GitHub.",
   },
   errors: {
     INVALID_USERNAME: "That doesn't look like a GitHub username.",

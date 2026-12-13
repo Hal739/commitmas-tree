@@ -108,7 +108,8 @@ async function fetchContributions(login: string, range: YearRange): Promise<Cont
   "use cache";
 
   const result = await requestContributions(login, range);
-  // 成功結果は長めに、失敗（レート制限など一時的なもの）は短くキャッシュする
+  // 成功結果は長めに、失敗（レート制限など一時的なもの）は短くキャッシュする。
+  // 成功時の保存期間（最長 1 日）はヘルプのデータの扱いにも書いているので、変えたら文言も直す
   if (result.ok) {
     cacheLife("hours");
   } else {

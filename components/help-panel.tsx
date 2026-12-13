@@ -39,6 +39,10 @@ export function HelpPanel({ messages }: { messages: Messages["help"] }) {
             <li key={line}>{line}</li>
           ))}
         </ul>
+
+        <p className="mt-4 border-t border-snow-dark pt-3 text-xs text-snow-particle/60">
+          {messages.disclaimer}
+        </p>
       </section>
     </>
   );
