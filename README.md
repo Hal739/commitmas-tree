@@ -1,4 +1,4 @@
-# Christmas Tree
+# Commitmas Tree
 
 GitHub のユーザー名を入れると、その人の今年のコントリビューションから、ドット絵のクリスマスツリーが育ちます。
 
@@ -18,3 +18,9 @@ GITHUB_TOKEN=github_pat_xxxxxxxx
 npm install
 npm run dev
 ```
+## Disclaimer / 免責事項
+
+This is an independent project and is not affiliated with or endorsed by GitHub.
+
+本プロジェクトは個人開発による非公式のプロジェクトであり、
+GitHubとの提携関係はなく、GitHubによる公式な承認を受けたものでもありません。
