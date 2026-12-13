@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DotGothic16 } from "next/font/google";
+import { HelpPanel } from "@/components/help-panel";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SkyVisitors } from "@/components/sky-visitors";
 import { LOCALES } from "@/lib/i18n/locale";
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
+  const messages = await getMessages();
   return (
     <html
       lang={locale}
@@ -36,7 +38,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="min-h-full flex flex-col">
         <SkyVisitors />
         {children}
-        <LanguageSwitcher locale={locale} />
+        <div className="fixed right-4 bottom-4 z-20 flex gap-2">
+          <HelpPanel messages={messages.help} />
+          <LanguageSwitcher locale={locale} />
+        </div>
       </body>
     </html>
   );

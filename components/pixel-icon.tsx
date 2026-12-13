@@ -36,6 +36,18 @@ const ICONS = {
     "#.......#",
     "#########",
   ],
+  /** はてな（ヘルプ） */
+  help: [
+    "..#####..",
+    ".##...##.",
+    ".##...##.",
+    "......##.",
+    "....##...",
+    "...##....",
+    "...##....",
+    ".........",
+    "...##....",
+  ],
   /** 経線と赤道の入った地球（言語） */
   language: [
     "..#####..",
@@ -56,6 +68,10 @@ export type PixelIconName = keyof typeof ICONS;
 export const ICON_BUTTON_CLASS =
   "flex size-9 items-center justify-center rounded-md border border-snow-dark bg-night-accent/80 hover:border-snow-particle/60 hover:bg-night-accent";
 export const ICON_CLASS = "size-[18px]";
+
+/** 右下のボタンから開くパネル。ボタンのすぐ上に出す */
+export const CORNER_PANEL_CLASS =
+  "fixed inset-auto right-4 bottom-15 m-0 rounded-md border-2 border-snow-dark bg-night-accent text-sm text-snow shadow-lg shadow-night/60";
 
 export function PixelIcon({ name, className }: { name: PixelIconName; className?: string }) {
   const rows = ICONS[name];

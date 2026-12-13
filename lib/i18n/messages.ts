@@ -7,6 +7,15 @@ export type Messages = {
   intro: { parts: [string, string]; joiner: string };
   loading: string;
   changeLanguage: string;
+  help: {
+    button: string;
+    growthTitle: string;
+    /** [木のどこが, 活動の何で決まるか] */
+    growth: [string, string][];
+    growthNote: string;
+    privacyTitle: string;
+    privacy: string[];
+  };
   /** トークンの設定ミスなど、開発者向けの詳細はサーバーのログに出す */
   errors: Record<ContributionsError, string>;
   form: {
@@ -41,6 +50,25 @@ const ja: Messages = {
   intro: { parts: ["今年の GitHub での活動が、", "クリスマスツリーになります"], joiner: "" },
   loading: "読み込み中…",
   changeLanguage: "言語を切り替える",
+  help: {
+    button: "木の育ち方とデータの扱い",
+    growthTitle: "木の育ち方",
+    growth: [
+      ["背の高さ", "活動した日数"],
+      ["葉の茂り方", "コントリビューションの数"],
+      ["葉の明るさ", "1 日あたりの活動量"],
+      ["飾りの多さ", "最長の連続日数"],
+    ],
+    growthNote:
+      "非公開リポジトリでの活動は、GitHub のプロフィールで非公開の活動を表示する設定（Private contributions）にしているときだけ数えられます。",
+    privacyTitle: "データの扱い",
+    privacy: [
+      "入力したユーザー名は、GitHub で公開されている活動を取得するためだけに使います。",
+      "取得した結果は、表示を速くするためにサーバーに数時間だけ保存します。",
+      "ユーザー名は URL に入るため、ホスティング先のアクセスログに残ることがあります。",
+      "cookie は選んだ言語を覚えるためだけに使います。アクセス解析や広告は使っていません。",
+    ],
+  },
   errors: {
     INVALID_USERNAME: "ユーザー名の形式が正しくありません。",
     NOT_FOUND: "そのユーザーは見つかりませんでした。",
@@ -81,6 +109,25 @@ const en: Messages = {
   intro: { parts: ["Turn this year's GitHub activity", "into a Christmas tree"], joiner: " " },
   loading: "Loading…",
   changeLanguage: "Change language",
+  help: {
+    button: "How trees grow & your data",
+    growthTitle: "How the tree grows",
+    growth: [
+      ["Height", "Days with activity"],
+      ["Fullness", "Total contributions"],
+      ["Brightness", "Activity per active day"],
+      ["Decorations", "Longest streak"],
+    ],
+    growthNote:
+      "Activity in private repositories only counts if \"Private contributions\" is turned on in your GitHub profile settings.",
+    privacyTitle: "Your data",
+    privacy: [
+      "The username you enter is only used to fetch public activity from GitHub.",
+      "Results are kept on the server for a few hours to load faster.",
+      "The username is part of the URL, so it may appear in the hosting provider's access logs.",
+      "The only cookie remembers your language. There's no analytics or advertising.",
+    ],
+  },
   errors: {
     INVALID_USERNAME: "That doesn't look like a GitHub username.",
     NOT_FOUND: "We couldn't find that user.",

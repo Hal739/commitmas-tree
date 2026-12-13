@@ -1,6 +1,6 @@
 "use client";
 
-import { ICON_BUTTON_CLASS, ICON_CLASS, PixelIcon } from "@/components/pixel-icon";
+import { CORNER_PANEL_CLASS, ICON_BUTTON_CLASS, ICON_CLASS, PixelIcon } from "@/components/pixel-icon";
 import { LOCALE_COOKIE, LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locale";
 import { MESSAGES } from "@/lib/i18n/messages";
 
@@ -13,7 +13,7 @@ function chooseLocale(locale: Locale) {
   window.location.reload();
 }
 
-/** 画面右下の言語の切り替え。メニューの開閉と外側を押して閉じるのはブラウザの popover に任せる */
+/** 言語の切り替え。メニューの開閉と外側を押して閉じるのはブラウザの popover に任せる */
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const label = MESSAGES[locale].changeLanguage;
 
@@ -24,7 +24,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
         popoverTarget={MENU_ID}
         aria-label={label}
         title={label}
-        className={`${ICON_BUTTON_CLASS} fixed right-4 bottom-4 z-20`}
+        className={ICON_BUTTON_CLASS}
       >
         <PixelIcon name="language" className={ICON_CLASS} />
       </button>
@@ -32,7 +32,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
         id={MENU_ID}
         popover="auto"
         aria-label={label}
-        className="fixed inset-auto right-4 bottom-15 m-0 rounded-md border-2 border-snow-dark bg-night-accent p-1 text-sm text-snow shadow-lg shadow-night/60"
+        className={`${CORNER_PANEL_CLASS} p-1`}
       >
         {LOCALES.map((option) => (
           <li key={option}>
