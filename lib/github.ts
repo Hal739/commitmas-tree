@@ -140,7 +140,7 @@ async function requestContributions(login: string): Promise<ContributionsResult>
       headers: {
         Authorization: `bearer ${token}`,
         "Content-Type": "application/json",
-        "User-Agent": "github-christmas-tree",
+        "User-Agent": "commitmas-tree",
       },
       body: JSON.stringify({
         query: QUERY,

@@ -1,4 +1,4 @@
-/** Christmas Tree のカラーパレット（レトロゲーム風の限定色） */
+/** Commitmas Tree のカラーパレット（レトロゲーム風の限定色） */
 export const PALETTE = {
   foliage: {
     shadow: "#164936",

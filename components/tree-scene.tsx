@@ -170,7 +170,7 @@ export function TreeScene({
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `christmas-tree-${login}.png`;
+      link.download = `commitmas-tree-${login}.png`;
       link.click();
       URL.revokeObjectURL(url);
     }, "image/png");

@@ -12,7 +12,7 @@ const dotGothic = DotGothic16({
 });
 
 export const metadata: Metadata = {
-  title: "Christmas Tree",
+  title: "Commitmas Tree",
   description: "今年の GitHub での活動が、ドット絵のクリスマスツリーになります。",
 };
 
