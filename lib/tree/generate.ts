@@ -549,26 +549,6 @@ function mixColor(from: string, to: string, weight: number) {
 const SMALL_STAR = [".G.", "GYG", ".G."];
 const BIG_STAR = ["..Y..", ".GYG.", "YYWYY", ".GYG.", ".G.G."];
 
-/** 絵の中で描かれている範囲。表示の拡大率を、この範囲が画面に収まるように決める */
-export type TreeExtent = {
-  /** 一番上の描かれている行 */
-  top: number;
-  /** キャンバスの中心線（x = 32 の列の左端）から左右に何列まで届くか */
-  halfWidth: number;
-};
-
-export function measureTree(pixels: TreePixels): TreeExtent {
-  let top = TREE_SIZE;
-  let halfWidth = 1;
-  pixels.forEach((color, i) => {
-    if (color === TRANSPARENT) return;
-    const x = i % TREE_SIZE;
-    top = Math.min(top, Math.floor(i / TREE_SIZE));
-    halfWidth = Math.max(halfWidth, ROOT_X - x, x + 1 - ROOT_X);
-  });
-  return { top, halfWidth };
-}
-
 /** 星がふわっと明るくなって戻るまでのコマ数 */
 const STAR_GLOW_PERIOD = 24;
 

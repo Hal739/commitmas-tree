@@ -1,11 +1,11 @@
-import { cookies, headers } from "next/headers";
+import { io } from "next/cache";
 import { Suspense, type ReactNode } from "react";
 import { EmptyStage } from "@/components/snowy-ground";
 import { TreeScene } from "@/components/tree-scene";
-import { UserForm } from "@/components/user-form";
+import { UserForm, UserFormSpacer } from "@/components/user-form";
 import { getContributions } from "@/lib/github";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { resolveTimeZone, TIME_ZONE_COOKIE } from "@/lib/time-zone";
+import { currentYearRange, LOCALE_TIME_ZONE } from "@/lib/time-zone";
 
 export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   const messages = await getMessages();
@@ -15,6 +15,7 @@ export default async function Home({ searchParams }: PageProps<"/[lang]">) {
         fallback={
           <EmptyStage>
             <Notice>{messages.loading}</Notice>
+            <UserFormSpacer />
           </EmptyStage>
         }
       >
@@ -47,11 +48,9 @@ async function Result({
     );
   }
 
-  const timeZone = resolveTimeZone(
-    [(await cookies()).get(TIME_ZONE_COOKIE)?.value, (await headers()).get("x-vercel-ip-timezone")],
-    locale,
-  );
-  const result = await getContributions(user, timeZone);
+  // 今日の日付は、前もって組み立てるときではなくリクエストのたびに読む
+  await io();
+  const result = await getContributions(user, currentYearRange(LOCALE_TIME_ZONE[locale]));
   if (!result.ok) {
     return (
       <EmptyStage>

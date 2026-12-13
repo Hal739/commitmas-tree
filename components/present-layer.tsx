@@ -55,7 +55,7 @@ const UI_ATTRIBUTE = "data-present-ui";
 
 /**
  * 地面のプレゼントの上に透明なボタンを重ね、開けると中身のカードを出す。
- * ステージ（--px を持ち、下端がキャンバスの下端と一致する要素）の中に置く。
+ * ステージ（下端がキャンバスの下端と一致する要素）の中に置く。
  */
 export function PresentLayer({
   locale,

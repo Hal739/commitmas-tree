@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DotGothic16 } from "next/font/google";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { SkyVisitors } from "@/components/sky-visitors";
-import { TimeZoneSync } from "@/components/time-zone-sync";
 import { LOCALES } from "@/lib/i18n/locale";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import "../globals.css";
@@ -27,15 +27,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const locale = await getLocale();
   return (
     <html
-      lang={await getLocale()}
+      lang={locale}
       className={`${dotGothic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <TimeZoneSync />
         <SkyVisitors />
         {children}
+        <LanguageSwitcher locale={locale} />
       </body>
     </html>
   );

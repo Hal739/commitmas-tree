@@ -25,6 +25,21 @@
   --font-mono: var(--font-dotgothic), monospace;
 }
 
+/*
+ * 1 ドットの大きさ。どの画面でも同じにして、地面の大きさをそろえる。
+ * 一番大きく育った木（上端は 7 行目、中心から左右 23 列）が、ツリーの画面の上の帯（3.25rem）を除いた場所に
+ * 上と左右へ 2 ドット空けて収まる整数倍（2〜16px）にする。
+ */
+:root {
+  --px: 6px;
+}
+
+@supports (width: round(down, 1px, 1px)) {
+  :root {
+    --px: clamp(2px, round(down, min(100vw / 50, (100dvh - 3.25rem) / 59), 1px), 16px);
+  }
+}
+
 body {
   /* 地平線のグラデーションは雪の地面（components/snowy-ground.tsx）と一緒に描く */
   background: var(--color-night);

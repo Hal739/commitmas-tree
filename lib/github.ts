@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { yearRange } from "@/lib/time-zone";
+import type { YearRange } from "@/lib/time-zone";
 
 export type ContributionLevel =
   | "NONE"
@@ -16,7 +16,6 @@ export type ContributionDay = {
 };
 
 export type Contributions = {
-  /** 何年のコントリビューションか（見ている人のタイムゾーンでの今年） */
   year: number;
   login: string;
   name: string | null;
@@ -90,25 +89,25 @@ type GraphQLResponse = {
 };
 
 /**
- * ユーザー名から今年（timeZone での 1 月 1 日から今日まで）のコントリビューションを取得する。
+ * ユーザー名から range の期間のコントリビューションを取得する。
  * トークンはサーバー側の環境変数 GITHUB_TOKEN から読むので、利用者はユーザー名を入れるだけでよい。
  */
 export async function getContributions(
   username: string,
-  timeZone: string,
+  range: YearRange,
 ): Promise<ContributionsResult> {
   const login = username.trim();
   if (!USERNAME_PATTERN.test(login)) {
     return { ok: false, error: "INVALID_USERNAME" };
   }
   // GitHub のユーザー名は大文字小文字を区別しないので、キャッシュキーをそろえる
-  return fetchContributions(login.toLowerCase(), timeZone);
+  return fetchContributions(login.toLowerCase(), range);
 }
 
-async function fetchContributions(login: string, timeZone: string): Promise<ContributionsResult> {
+async function fetchContributions(login: string, range: YearRange): Promise<ContributionsResult> {
   "use cache";
 
-  const result = await requestContributions(login, timeZone);
+  const result = await requestContributions(login, range);
   // 成功結果は長めに、失敗（レート制限など一時的なもの）は短くキャッシュする
   if (result.ok) {
     cacheLife("hours");
@@ -120,7 +119,7 @@ async function fetchContributions(login: string, timeZone: string): Promise<Cont
 
 async function requestContributions(
   login: string,
-  timeZone: string,
+  { year, from, to }: YearRange,
 ): Promise<ContributionsResult> {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
@@ -129,8 +128,6 @@ async function requestContributions(
     );
     return { ok: false, error: "MISSING_TOKEN" };
   }
-
-  const { year, from, to } = yearRange(timeZone);
 
   let res: Response;
   try {
@@ -143,7 +140,8 @@ async function requestContributions(
       },
       body: JSON.stringify({
         query: QUERY,
-        variables: { login, from, to },
+        // GitHub は時刻と時差を見ず、日付の部分だけで範囲を決める
+        variables: { login, from: `${from}T00:00:00Z`, to: `${to}T00:00:00Z` },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

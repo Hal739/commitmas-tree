@@ -3,6 +3,15 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** 言語の選択ボタンで選んだ言語。ブラウザの言語設定より優先する */
+export const LOCALE_COOKIE = "lang";
+
+/** 選択肢には、それぞれの言語で書いた名前を出す */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  ja: "日本語",
+  en: "English",
+};
+
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }

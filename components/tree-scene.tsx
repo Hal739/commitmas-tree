@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { ICON_BUTTON_CLASS, ICON_CLASS, PixelIcon } from "@/components/pixel-icon";
@@ -18,7 +17,6 @@ import { MESSAGES } from "@/lib/i18n/messages";
 import {
   generateTree,
   layoutPresents,
-  measureTree,
   renderTree,
   TRANSPARENT,
   TREE_SIZE,
@@ -31,13 +29,6 @@ import { computeStatsTimeline } from "@/lib/tree/stats";
 const EXPORT_SIZE = 512;
 /** 今年の分を育てきるまでの時間（ms） */
 const GROWTH_DURATION = 5000;
-/** 1 ドットを何 px で表示するか（整数倍にしてドットをそろえる） */
-const MIN_SCALE = 2;
-const MAX_SCALE = 16;
-/** 木の上と左右に空けるすき間（ドット）。開けたプレゼントの蓋や、上の操作ボタンとの間 */
-const FIT_MARGIN = 2;
-/** 木がどれだけ小さくても、この高さ（ドット）は入る倍率にとどめる。ほぼ活動のない木が巨大にならないように */
-const MIN_FIT_HEIGHT = 48;
 /** きらめきを 1 コマ進める間隔（ms）。ドット絵らしく、なめらかにせずコマ送りにする */
 const TWINKLE_INTERVAL = 120;
 
@@ -58,7 +49,6 @@ export function TreeScene({
 }) {
   const messages = MESSAGES[locale].tree;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const timeline = useMemo(() => computeStatsTimeline(days), [days]);
   const lastIndex = timeline.length - 1;
 
@@ -69,7 +59,6 @@ export function TreeScene({
   // 最初はユーザー名だけから形を決め、共有リンクを開いた人にも同じツリーを見せる。
   // 作り直すたびにシードを変えて、同じ活動データから別の形に育てる
   const seed = playCount === 0 ? login : `${login}#${playCount}`;
-  const [scale, setScale] = useState(4);
   /** 開いているプレゼントと、ポインターが乗っているプレゼントの番号 */
   const [openPresent, setOpenPresent] = useState<number | null>(null);
   const [hoveredPresent, setHoveredPresent] = useState<number | null>(null);
@@ -114,26 +103,6 @@ export function TreeScene({
     }, TWINKLE_INTERVAL);
     return () => window.clearInterval(id);
   }, []);
-
-  // この人の木が育ちきったときの大きさが、空いている場所いっぱいに収まる整数倍で表示する。
-  // 育つ途中も倍率は変えないので、小さい木から大きくなっていく
-  const extent = useMemo(
-    () => measureTree(generateTree({ seed, stats: timeline[lastIndex], background: false })),
-    [seed, timeline, lastIndex],
-  );
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const fitHeight = Math.max(TREE_SIZE - extent.top, MIN_FIT_HEIGHT) + FIT_MARGIN;
-    const fitWidth = (extent.halfWidth + FIT_MARGIN) * 2;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      const fit = Math.floor(Math.min(width / fitWidth, height / fitHeight));
-      setScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, fit)));
-    });
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, [extent]);
 
   // 1 日ずつ時間を進めて木を育てる
   useEffect(() => {
@@ -220,11 +189,7 @@ export function TreeScene({
         </div>
       </header>
 
-      <div
-        ref={stageRef}
-        className="relative min-h-36 flex-1 overflow-x-clip"
-        style={{ "--px": `${scale}px` } as CSSProperties}
-      >
+      <div className="relative min-h-36 flex-1 overflow-x-clip">
         <SnowyGround />
         {/* 開け方の案内。位置を固定し、消えても木の大きさが変わらないようにする */}
         {!hintDone && (

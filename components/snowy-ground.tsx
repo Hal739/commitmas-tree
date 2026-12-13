@@ -60,7 +60,7 @@ const SKY = buildSky();
 
 /**
  * 画面の一番下に敷く雪の地面。親要素の下端に貼り付く。
- * 1 ドットの大きさは CSS 変数 --px（ツリーと同じ拡大率）に合わせる。
+ * 1 ドットの大きさは CSS 変数 --px（globals.css）に合わせる。
  */
 export function SnowyGround() {
   return (
@@ -70,7 +70,7 @@ export function SnowyGround() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-2"
         style={{
-          height: `calc(var(--px, 6px) * ${SKY_HEIGHT})`,
+          height: `calc(var(--px) * ${SKY_HEIGHT})`,
           backgroundImage: SKY,
           backgroundSize: "100% 100%",
           imageRendering: "pixelated",
@@ -87,9 +87,9 @@ function SnowTile() {
       aria-hidden
       className="pointer-events-none absolute inset-x-0 bottom-0"
       style={{
-        height: `calc(var(--px, 6px) * ${TILE_HEIGHT})`,
+        height: `calc(var(--px) * ${TILE_HEIGHT})`,
         backgroundImage: TILE,
-        backgroundSize: `calc(var(--px, 6px) * ${TILE_WIDTH}) calc(var(--px, 6px) * ${TILE_HEIGHT})`,
+        backgroundSize: `calc(var(--px) * ${TILE_WIDTH}) calc(var(--px) * ${TILE_HEIGHT})`,
         backgroundPosition: "center bottom",
         backgroundRepeat: "repeat-x",
         imageRendering: "pixelated",

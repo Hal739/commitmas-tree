@@ -5,6 +5,20 @@ import { useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n/locale";
 import { MESSAGES } from "@/lib/i18n/messages";
 
+const FORM_CLASS = "flex w-full max-w-sm flex-col gap-3 sm:flex-row sm:items-start";
+const FIELD_BOX_CLASS = "rounded-md border-2 px-3 py-2 text-base";
+const BUTTON_BOX_CLASS = "rounded-md border-2 px-4 py-2 text-base whitespace-nowrap";
+
+/** フォームと同じ大きさの空き。読み込み中も、文の位置を入力画面とそろえる */
+export function UserFormSpacer() {
+  return (
+    <div aria-hidden className={`invisible ${FORM_CLASS}`}>
+      <div className={`flex-1 ${FIELD_BOX_CLASS}`}>&nbsp;</div>
+      <div className={BUTTON_BOX_CLASS}>&nbsp;</div>
+    </div>
+  );
+}
+
 /** 吹き出しのしっぽ（# が塗るドット）。上の入力欄を指す */
 const TAIL = ["..#..", ".###.", "#####"];
 
@@ -32,7 +46,7 @@ export function UserForm({ locale, defaultValue }: { locale: Locale; defaultValu
     <Form
       action="/"
       onSubmit={handleSubmit}
-      className="flex w-full max-w-sm flex-col gap-3 sm:flex-row sm:items-start"
+      className={FORM_CLASS}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <label htmlFor="user" className="sr-only">
@@ -56,7 +70,7 @@ export function UserForm({ locale, defaultValue }: { locale: Locale; defaultValu
             showEmpty(event.currentTarget);
           }}
           onChange={() => setEmpty(false)}
-          className={`min-w-0 rounded-md border-2 bg-night px-3 py-2 text-base text-snow placeholder:text-snow-dark focus:outline-none ${
+          className={`min-w-0 ${FIELD_BOX_CLASS} bg-night text-snow placeholder:text-snow-dark focus:outline-none ${
             empty ? "border-ornament-red" : "border-snow-dark focus:border-gold"
           }`}
         />
@@ -84,7 +98,7 @@ export function UserForm({ locale, defaultValue }: { locale: Locale; defaultValu
       </div>
       <button
         type="submit"
-        className="rounded-md border-2 border-gold bg-night-accent px-4 py-2 text-base whitespace-nowrap text-gold hover:bg-gold hover:text-night"
+        className={`${BUTTON_BOX_CLASS} border-gold bg-night-accent text-gold hover:bg-gold hover:text-night`}
       >
         {messages.submit}
       </button>

@@ -6,6 +6,7 @@ export type Messages = {
   description: string;
   intro: { parts: [string, string]; joiner: string };
   loading: string;
+  changeLanguage: string;
   /** トークンの設定ミスなど、開発者向けの詳細はサーバーのログに出す */
   errors: Record<ContributionsError, string>;
   form: {
@@ -39,6 +40,7 @@ const ja: Messages = {
   description: "今年の GitHub での活動が、ドット絵のクリスマスツリーになります。",
   intro: { parts: ["今年の GitHub での活動が、", "クリスマスツリーになります"], joiner: "" },
   loading: "読み込み中…",
+  changeLanguage: "言語を切り替える",
   errors: {
     INVALID_USERNAME: "ユーザー名の形式が正しくありません。",
     NOT_FOUND: "そのユーザーは見つかりませんでした。",
@@ -78,6 +80,7 @@ const en: Messages = {
   description: "Your GitHub activity this year, grown into a pixel-art Christmas tree.",
   intro: { parts: ["Turn this year's GitHub activity", "into a Christmas tree"], joiner: " " },
   loading: "Loading…",
+  changeLanguage: "Change language",
   errors: {
     INVALID_USERNAME: "That doesn't look like a GitHub username.",
     NOT_FOUND: "We couldn't find that user.",
