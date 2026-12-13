@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { yearRange } from "@/lib/time-zone";
 
 export type ContributionLevel =
   | "NONE"
@@ -15,7 +16,7 @@ export type ContributionDay = {
 };
 
 export type Contributions = {
-  /** 何年のコントリビューションか（日本時間の今年） */
+  /** 何年のコントリビューションか（見ている人のタイムゾーンでの今年） */
   year: number;
   login: string;
   name: string | null;
@@ -42,9 +43,6 @@ const USERNAME_PATTERN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
 /** GitHub の応答を待つ上限（ms）。これを過ぎたら諦めてエラーにする */
 const REQUEST_TIMEOUT_MS = 8000;
-
-/** 日本時間（UTC+9）のずれ */
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 const QUERY = `
   query ($login: String!, $from: DateTime!, $to: DateTime!) {
@@ -92,24 +90,25 @@ type GraphQLResponse = {
 };
 
 /**
- * ユーザー名から今年（日本時間の 1 月 1 日から今日まで）のコントリビューションを取得する。
+ * ユーザー名から今年（timeZone での 1 月 1 日から今日まで）のコントリビューションを取得する。
  * トークンはサーバー側の環境変数 GITHUB_TOKEN から読むので、利用者はユーザー名を入れるだけでよい。
  */
 export async function getContributions(
   username: string,
+  timeZone: string,
 ): Promise<ContributionsResult> {
   const login = username.trim();
   if (!USERNAME_PATTERN.test(login)) {
     return { ok: false, error: "INVALID_USERNAME" };
   }
   // GitHub のユーザー名は大文字小文字を区別しないので、キャッシュキーをそろえる
-  return fetchContributions(login.toLowerCase());
+  return fetchContributions(login.toLowerCase(), timeZone);
 }
 
-async function fetchContributions(login: string): Promise<ContributionsResult> {
+async function fetchContributions(login: string, timeZone: string): Promise<ContributionsResult> {
   "use cache";
 
-  const result = await requestContributions(login);
+  const result = await requestContributions(login, timeZone);
   // 成功結果は長めに、失敗（レート制限など一時的なもの）は短くキャッシュする
   if (result.ok) {
     cacheLife("hours");
@@ -119,7 +118,10 @@ async function fetchContributions(login: string): Promise<ContributionsResult> {
   return result;
 }
 
-async function requestContributions(login: string): Promise<ContributionsResult> {
+async function requestContributions(
+  login: string,
+  timeZone: string,
+): Promise<ContributionsResult> {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
     console.error(
@@ -128,10 +130,7 @@ async function requestContributions(login: string): Promise<ContributionsResult>
     return { ok: false, error: "MISSING_TOKEN" };
   }
 
-  // アドベントカレンダーは日本向けなので、年の区切りは日本時間にする
-  const now = new Date();
-  const year = new Date(now.getTime() + JST_OFFSET_MS).getUTCFullYear();
-  const from = `${year}-01-01T00:00:00+09:00`;
+  const { year, from, to } = yearRange(timeZone);
 
   let res: Response;
   try {
@@ -144,7 +143,7 @@ async function requestContributions(login: string): Promise<ContributionsResult>
       },
       body: JSON.stringify({
         query: QUERY,
-        variables: { login, from, to: now.toISOString() },
+        variables: { login, from, to },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

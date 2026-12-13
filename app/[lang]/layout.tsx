@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { DotGothic16 } from "next/font/google";
 import { SkyVisitors } from "@/components/sky-visitors";
-import "./globals.css";
+import { TimeZoneSync } from "@/components/time-zone-sync";
+import { LOCALES } from "@/lib/i18n/locale";
+import { getLocale, getMessages } from "@/lib/i18n/server";
+import "../globals.css";
 
 /** ドット絵のツリーに合わせたドットフォント（太さは 400 のみ） */
 const dotGothic = DotGothic16({
@@ -11,18 +14,26 @@ const dotGothic = DotGothic16({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Commitmas Tree",
-  description: "今年の GitHub での活動が、ドット絵のクリスマスツリーになります。",
-};
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const messages = await getMessages();
+  return {
+    title: "Commitmas Tree",
+    description: messages.description,
+  };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html
-      lang="ja"
+      lang={await getLocale()}
       className={`${dotGothic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <TimeZoneSync />
         <SkyVisitors />
         {children}
       </body>

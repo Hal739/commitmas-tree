@@ -13,6 +13,8 @@ import {
 import { ICON_BUTTON_CLASS, ICON_CLASS, PixelIcon } from "@/components/pixel-icon";
 import { PresentLayer, type BestMonth } from "@/components/present-layer";
 import { SnowyGround } from "@/components/snowy-ground";
+import type { Locale } from "@/lib/i18n/locale";
+import { MESSAGES } from "@/lib/i18n/messages";
 import {
   generateTree,
   layoutPresents,
@@ -43,15 +45,18 @@ type Day = { date: string; count: number };
 
 /** 画面下の雪の地面に、成長するツリーを立たせる */
 export function TreeScene({
+  locale,
   login,
   days,
   heading,
 }: {
+  locale: Locale;
   login: string;
   days: readonly Day[];
   /** 上の帯の真ん中に出す見出し */
   heading: ReactNode;
 }) {
+  const messages = MESSAGES[locale].tree;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const timeline = useMemo(() => computeStatsTimeline(days), [days]);
@@ -183,8 +188,8 @@ export function TreeScene({
         {/* 共有リンクから来た人も迷わないよう、ブラウザの「戻る」ではなく入力画面（/）へ移る */}
         <Link
           href="/"
-          aria-label="戻る"
-          title="戻る"
+          aria-label={messages.back}
+          title={messages.back}
           className={`${ICON_BUTTON_CLASS} justify-self-start`}
         >
           <PixelIcon name="back" className={ICON_CLASS} />
@@ -193,8 +198,8 @@ export function TreeScene({
         <div className="flex gap-2 justify-self-end">
           <button
             type="button"
-            aria-label="別の形で作り直す"
-            title="別の形で作り直す"
+            aria-label={messages.replay}
+            title={messages.replay}
             onClick={() => {
               setOpenPresent(null);
               setPlayCount((count) => count + 1);
@@ -205,8 +210,8 @@ export function TreeScene({
           </button>
           <button
             type="button"
-            aria-label="PNG で保存"
-            title="PNG で保存"
+            aria-label={messages.save}
+            title={messages.save}
             onClick={downloadPng}
             className={ICON_BUTTON_CLASS}
           >
@@ -224,7 +229,7 @@ export function TreeScene({
         {/* 開け方の案内。位置を固定し、消えても木の大きさが変わらないようにする */}
         {!hintDone && (
           <p className="pointer-events-none absolute inset-x-0 top-2 px-6 text-center text-xs text-snow-particle/60">
-            木の下のプレゼントを押すと、開けて中身を見られます
+            {messages.hint}
           </p>
         )}
         <canvas
@@ -232,7 +237,7 @@ export function TreeScene({
           width={TREE_SIZE}
           height={TREE_SIZE}
           role="img"
-          aria-label={`${login} さんのクリスマスツリー`}
+          aria-label={messages.canvasLabel(login)}
           // 上の透明な部分は上の文字に重なってもよいので、クリックを邪魔しないようにする
           className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2"
           style={{
@@ -242,6 +247,7 @@ export function TreeScene({
           }}
         />
         <PresentLayer
+          locale={locale}
           boxes={presents}
           stats={stats}
           bestMonth={bestMonth}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId } from "react";
+import type { Locale } from "@/lib/i18n/locale";
+import { MESSAGES } from "@/lib/i18n/messages";
 import { TREE_SIZE, type PresentBox } from "@/lib/tree/generate";
 import type { ActivityStats } from "@/lib/tree/stats";
 
@@ -11,19 +13,36 @@ type Gift = { title: string; value: string };
 export type BestMonth = string | null;
 
 /** 届いた順に、1 つ目から開けられる */
-function buildGifts(stats: ActivityStats, bestMonth: BestMonth): Gift[] {
-  const number = (value: number) => value.toLocaleString("ja-JP");
+function buildGifts(locale: Locale, stats: ActivityStats, bestMonth: BestMonth): Gift[] {
+  const { intlLocale, presents: messages } = MESSAGES[locale];
+  const number = (value: number) => value.toLocaleString(intlLocale);
   return [
-    { title: "コントリビューション", value: `${number(stats.totalContributions)} 件` },
-    { title: "活動した日", value: `${number(stats.activeDays)} 日` },
-    { title: "最も活動した月", value: bestMonth ? formatMonth(bestMonth) : "なし" },
-    { title: "最長連続", value: `${number(stats.longestStreak)} 日` },
+    {
+      title: messages.contributions,
+      value: messages.contributionCount(number(stats.totalContributions), stats.totalContributions),
+    },
+    {
+      title: messages.activeDays,
+      value: messages.dayCount(number(stats.activeDays), stats.activeDays),
+    },
+    {
+      title: messages.bestMonth,
+      value: bestMonth ? formatMonth(bestMonth, intlLocale) : messages.none,
+    },
+    {
+      title: messages.longestStreak,
+      value: messages.dayCount(number(stats.longestStreak), stats.longestStreak),
+    },
   ];
 }
 
-function formatMonth(month: string) {
+function formatMonth(month: string, intlLocale: string) {
   const [year, monthNumber] = month.split("-").map(Number);
-  return `${year}年${monthNumber}月`;
+  return new Intl.DateTimeFormat(intlLocale, {
+    year: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
 }
 
 /** 画面のキャンバスの x（ドット）を、ステージの左端からの CSS の長さにする */
@@ -39,6 +58,7 @@ const UI_ATTRIBUTE = "data-present-ui";
  * ステージ（--px を持ち、下端がキャンバスの下端と一致する要素）の中に置く。
  */
 export function PresentLayer({
+  locale,
   boxes,
   stats,
   bestMonth,
@@ -46,6 +66,7 @@ export function PresentLayer({
   onOpenChange,
   onHoverChange,
 }: {
+  locale: Locale;
   boxes: readonly PresentBox[];
   stats: ActivityStats;
   bestMonth: BestMonth;
@@ -77,7 +98,7 @@ export function PresentLayer({
     };
   }, [open, onOpenChange, id]);
 
-  const gifts = buildGifts(stats, bestMonth);
+  const gifts = buildGifts(locale, stats, bestMonth);
 
   return (
     <>
@@ -87,7 +108,7 @@ export function PresentLayer({
           id={buttonId(index)}
           type="button"
           {...{ [UI_ATTRIBUTE]: "" }}
-          aria-label={`プレゼント ${index + 1}「${gifts[index].title}」を${open === index ? "閉じる" : "開ける"}`}
+          aria-label={MESSAGES[locale].presents.toggle(index + 1, gifts[index].title, open === index)}
           aria-expanded={open === index}
           aria-controls={open === index ? cardId : undefined}
           onClick={() => onOpenChange(open === index ? null : index)}
