@@ -6,6 +6,7 @@ export type Messages = {
   description: string;
   intro: { parts: [string, string]; joiner: string };
   loading: string;
+  notFound: { title: string; back: string };
   changeLanguage: string;
   help: {
     button: string;
@@ -49,6 +50,10 @@ const ja: Messages = {
   description: "今年の GitHub での活動が、ドット絵のクリスマスツリーになります。",
   intro: { parts: ["今年の GitHub での活動が、", "クリスマスツリーになります"], joiner: "" },
   loading: "読み込み中…",
+  notFound: {
+    title: "ページが見つかりません",
+    back: "ホーム画面に戻る",
+  },
   changeLanguage: "言語を切り替える",
   help: {
     button: "木の育ち方とデータの扱い",
@@ -108,6 +113,10 @@ const en: Messages = {
   description: "Your GitHub activity this year, grown into a pixel-art Christmas tree.",
   intro: { parts: ["Turn this year's GitHub activity", "into a Christmas tree"], joiner: " " },
   loading: "Loading…",
+  notFound: {
+    title: "Page not found",
+    back: "Back to home",
+  },
   changeLanguage: "Change language",
   help: {
     button: "How trees grow & your data",
