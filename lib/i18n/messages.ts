@@ -8,6 +8,8 @@ export type Messages = {
   loading: string;
   notFound: { title: string; back: string };
   changeLanguage: string;
+  /** 共有リンクから人のツリーを見に来た人への、自分のツリーを作る入り口 */
+  seeYourOwn: string;
   help: {
     button: string;
     growthTitle: string;
@@ -63,6 +65,7 @@ const ja: Messages = {
     back: "ホーム画面に戻る",
   },
   changeLanguage: "言語を切り替える",
+  seeYourOwn: "自分のツリーを見る",
   help: {
     button: "木の育ち方とデータの扱い",
     growthTitle: "木の育ち方",
@@ -133,6 +136,7 @@ const en: Messages = {
     back: "Back to home",
   },
   changeLanguage: "Change language",
+  seeYourOwn: "See your own tree",
   help: {
     button: "How trees grow & your data",
     growthTitle: "How the tree grows",

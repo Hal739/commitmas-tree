@@ -27,9 +27,16 @@ function treeQuery(login: string, shape: number) {
   return query.toString();
 }
 
+/** 共有リンクに付ける目印（?from=share）。付いていれば、人のツリーを見に来た人として扱う */
+const SHARED_FROM = "share";
+
+export function isSharedVisit(from: string | string[] | undefined) {
+  return from === SHARED_FROM;
+}
+
 /** 共有リンクのパス。シェアした人と同じ言語で開くように、言語を入れる */
-export function treePath(locale: Locale, login: string, shape: number) {
-  return `/${locale}?${treeQuery(login, shape)}`;
+export function sharedTreePath(locale: Locale, login: string, shape: number) {
+  return `/${locale}?${treeQuery(login, shape)}&from=${SHARED_FROM}`;
 }
 
 /** シェアしたときのカードに出す画像のパス */

@@ -9,12 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { SeeYourOwn } from "@/components/see-your-own";
 import { ICON_BUTTON_CLASS, ICON_CLASS, PixelIcon } from "@/components/pixel-icon";
 import { PresentLayer, type BestMonth } from "@/components/present-layer";
 import { SnowyGround } from "@/components/snowy-ground";
 import type { Locale } from "@/lib/i18n/locale";
 import { MESSAGES } from "@/lib/i18n/messages";
-import { treePath, treeSeed, xIntentUrl } from "@/lib/share";
+import { sharedTreePath, treeSeed, xIntentUrl } from "@/lib/share";
 import {
   generateTree,
   layoutPresents,
@@ -42,6 +43,7 @@ export function TreeScene({
   year,
   days,
   initialShape,
+  shared,
   heading,
 }: {
   locale: Locale;
@@ -50,6 +52,8 @@ export function TreeScene({
   days: readonly Day[];
   /** 最初に育てる形の番号（共有リンクの shape） */
   initialShape: number;
+  /** 共有リンクから、人のツリーを見に来たか */
+  shared: boolean;
   /** 上の帯の真ん中に出す見出し */
   heading: ReactNode;
 }) {
@@ -58,8 +62,10 @@ export function TreeScene({
   const timeline = useMemo(() => computeStatsTimeline(days), [days]);
   const lastIndex = timeline.length - 1;
 
+  // 共有リンクから来た人には、育つ様子より先に、育ちきった木と自分のツリーを作る入り口を見せる
+  const startGrown = shared;
   /** 何日目まで育ったか（0 〜 days.length） */
-  const [dayIndex, setDayIndex] = useState(0);
+  const [dayIndex, setDayIndex] = useState(startGrown ? lastIndex : 0);
   /** 形の番号。増やすと、別の形のツリーを最初から育て直す */
   const [playCount, setPlayCount] = useState(initialShape);
   // 形の番号は共有リンクにも入れて、リンクを開いた人にも同じ形のツリーを見せる
@@ -109,21 +115,23 @@ export function TreeScene({
     return () => window.clearInterval(id);
   }, []);
 
-  // 1 日ずつ時間を進めて木を育てる
+  // 1 日ずつ時間を進めて木を育てる。最初から育ちきった木を見せるときも、作り直したら育つ様子を見せる
   useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const instant =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (startGrown && playCount === initialShape);
     let frameId = 0;
     let start: number | null = null;
 
     const step = (now: number) => {
       start ??= now;
-      const progress = reduceMotion ? 1 : Math.min(1, (now - start) / GROWTH_DURATION);
+      const progress = instant ? 1 : Math.min(1, (now - start) / GROWTH_DURATION);
       setDayIndex(Math.round(progress * lastIndex));
       if (progress < 1) frameId = requestAnimationFrame(step);
     };
     frameId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frameId);
-  }, [lastIndex, playCount]);
+  }, [lastIndex, playCount, startGrown, initialShape]);
 
 
   const regrow = () => {
@@ -138,7 +146,7 @@ export function TreeScene({
 
   // X の投稿画面を開く URL では画像を渡せないので、投稿に入れたリンクのカード（og/route.tsx の画像）でツリーを見せる
   const shareOnX = () => {
-    const url = new URL(treePath(locale, login, playCount), window.location.origin);
+    const url = new URL(sharedTreePath(locale, login, playCount), window.location.origin);
     window.open(
       xIntentUrl({ text: shareMessages.text(year), url: url.href }),
       "_blank",
@@ -233,6 +241,8 @@ export function TreeScene({
           onOpenChange={changeOpenPresent}
           onHoverChange={setHoveredPresent}
         />
+        {/* 人のツリーを見に来た人に出す。作り直したときは、育ちきってから出す */}
+        {shared && dayIndex === lastIndex && <SeeYourOwn locale={locale} />}
       </div>
     </div>
   );

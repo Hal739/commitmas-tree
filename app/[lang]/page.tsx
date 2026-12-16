@@ -6,7 +6,7 @@ import { TreeScene } from "@/components/tree-scene";
 import { UserForm, UserFormSpacer } from "@/components/user-form";
 import { getContributions } from "@/lib/github";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { parseShape, treeImagePath } from "@/lib/share";
+import { isSharedVisit, parseShape, treeImagePath } from "@/lib/share";
 import { currentYearRange, LOCALE_TIME_ZONE } from "@/lib/time-zone";
 
 /** シェアしたときのカードの画像の大きさ（og/route.tsx と合わせる） */
@@ -70,7 +70,7 @@ async function Result({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
-  const { user, shape } = await searchParams;
+  const { user, shape, from } = await searchParams;
   if (typeof user !== "string" || user.trim() === "") {
     const { parts, joiner } = messages.intro;
     return (
@@ -103,11 +103,14 @@ async function Result({
 
   return (
     <TreeScene
+      // ツリーの画面から別の人のツリーへ移ったときも、最初から育て直す
+      key={`${login}#${parseShape(shape)}`}
       locale={locale}
       login={login}
       year={year}
       days={days}
       initialShape={parseShape(shape)}
+      shared={isSharedVisit(from)}
       heading={
         <>
           <span className="text-gold">{name ?? login}</span>
