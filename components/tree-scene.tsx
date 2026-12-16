@@ -167,8 +167,8 @@ export function TreeScene({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* 上の帯: 左に戻る、真ん中に見出し、右に操作。広い画面でもボタンが隅に離れないよう幅を抑える */}
-      <header className="mx-auto grid w-full max-w-4xl grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 px-4 pt-4">
+      {/* 上の帯: 左に戻る、真ん中に見出し、右に操作。ボタンは右下のヘルプなどと同じく画面の隅に置く */}
+      <header className="grid w-full grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 px-4 pt-4">
         {/* 共有リンクから来た人も迷わないよう、ブラウザの「戻る」ではなく入力画面（/）へ移る */}
         <Link
           href="/"
