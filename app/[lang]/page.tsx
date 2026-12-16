@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense, type ReactNode } from "react";
 import { EmptyStage } from "@/components/snowy-ground";
@@ -5,7 +6,44 @@ import { TreeScene } from "@/components/tree-scene";
 import { UserForm, UserFormSpacer } from "@/components/user-form";
 import { getContributions } from "@/lib/github";
 import { getLocale, getMessages } from "@/lib/i18n/server";
+import { parseShape, treeImagePath } from "@/lib/share";
 import { currentYearRange, LOCALE_TIME_ZONE } from "@/lib/time-zone";
+
+/** シェアしたときのカードの画像の大きさ（og/route.tsx と合わせる） */
+const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
+
+/** ツリーのページでは、シェアしたときにその人のツリーの画像をカードに出す */
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/[lang]">): Promise<Metadata> {
+  const { user, shape } = await searchParams;
+  if (typeof user !== "string" || user.trim() === "") return {};
+
+  const locale = await getLocale();
+  const messages = await getMessages();
+  // 取得結果はキャッシュされるので、ページの本体と同じ取得を重ねても GitHub には 1 回しか問い合わせない
+  await io();
+  const result = await getContributions(user, currentYearRange(LOCALE_TIME_ZONE[locale]));
+  if (!result.ok) return {};
+
+  const { year, login, name } = result.data;
+  const title = `${name ?? login}${messages.tree.headingAfterName(year)} | Commitmas Tree`;
+  return {
+    title,
+    openGraph: {
+      title,
+      description: messages.description,
+      images: [
+        {
+          url: treeImagePath(locale, login, parseShape(shape)),
+          ...SHARE_IMAGE_SIZE,
+          alt: messages.share.imageAlt(name ?? login, year),
+        },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default async function Home({ searchParams }: PageProps<"/[lang]">) {
   const messages = await getMessages();
@@ -32,7 +70,7 @@ async function Result({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
-  const { user } = await searchParams;
+  const { user, shape } = await searchParams;
   if (typeof user !== "string" || user.trim() === "") {
     const { parts, joiner } = messages.intro;
     return (
@@ -67,7 +105,9 @@ async function Result({
     <TreeScene
       locale={locale}
       login={login}
+      year={year}
       days={days}
+      initialShape={parseShape(shape)}
       heading={
         <>
           <span className="text-gold">{name ?? login}</span>

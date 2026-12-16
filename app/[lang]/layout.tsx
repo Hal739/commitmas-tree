@@ -22,6 +22,8 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const messages = await getMessages();
   return {
+    // シェアしたときのカードの画像は絶対 URL が要る。Vercel では未設定でも公開先の URL が使われる
+    metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
     title: "Commitmas Tree",
     description: messages.description,
   };

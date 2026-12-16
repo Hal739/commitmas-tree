@@ -31,8 +31,15 @@ export type Messages = {
     back: string;
     replay: string;
     save: string;
+    share: string;
     hint: string;
     canvasLabel: (login: string) => string;
+  };
+  share: {
+    /** X に投稿する文章（リンクとハッシュタグは後ろに付く） */
+    text: (year: number) => string;
+    /** カードの画像の代替テキスト */
+    imageAlt: (name: string, year: number) => string;
   };
   presents: {
     contributions: string;
@@ -96,8 +103,13 @@ const ja: Messages = {
     back: "戻る",
     replay: "別の形で作り直す",
     save: "PNG で保存",
+    share: "X でシェア",
     hint: "木の下のプレゼントを押すと、開けて中身を見られます",
     canvasLabel: (login) => `${login} さんのクリスマスツリー`,
+  },
+  share: {
+    text: (year) => `${year}年の GitHub での活動が、クリスマスツリーになりました🎄`,
+    imageAlt: (name, year) => `${name} さんの${year}年のクリスマスツリー`,
   },
   presents: {
     contributions: "コントリビューション",
@@ -160,8 +172,13 @@ const en: Messages = {
     back: "Back",
     replay: "Regrow in a new shape",
     save: "Save as PNG",
+    share: "Share on X",
     hint: "Tap the presents under the tree to open them",
     canvasLabel: (login) => `${login}'s Christmas tree`,
+  },
+  share: {
+    text: (year) => `My ${year} GitHub activity grew into a Christmas tree 🎄`,
+    imageAlt: (name, year) => `${name}'s ${year} Christmas tree`,
   },
   presents: {
     contributions: "Contributions",

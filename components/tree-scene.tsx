@@ -14,6 +14,7 @@ import { PresentLayer, type BestMonth } from "@/components/present-layer";
 import { SnowyGround } from "@/components/snowy-ground";
 import type { Locale } from "@/lib/i18n/locale";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { treePath, treeSeed, xIntentUrl } from "@/lib/share";
 import {
   generateTree,
   layoutPresents,
@@ -23,7 +24,7 @@ import {
   type TreeImage,
   type TreePixels,
 } from "@/lib/tree/generate";
-import { computeStatsTimeline } from "@/lib/tree/stats";
+import { computeStatsTimeline, type ActivityStats } from "@/lib/tree/stats";
 
 /** PNG 書き出しのサイズ（px） */
 const EXPORT_SIZE = 512;
@@ -38,27 +39,31 @@ type Day = { date: string; count: number };
 export function TreeScene({
   locale,
   login,
+  year,
   days,
+  initialShape,
   heading,
 }: {
   locale: Locale;
   login: string;
+  year: number;
   days: readonly Day[];
+  /** 最初に育てる形の番号（共有リンクの shape） */
+  initialShape: number;
   /** 上の帯の真ん中に出す見出し */
   heading: ReactNode;
 }) {
-  const messages = MESSAGES[locale].tree;
+  const { tree: messages, share: shareMessages } = MESSAGES[locale];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeline = useMemo(() => computeStatsTimeline(days), [days]);
   const lastIndex = timeline.length - 1;
 
   /** 何日目まで育ったか（0 〜 days.length） */
   const [dayIndex, setDayIndex] = useState(0);
-  /** 増やすと、別の形のツリーを最初から育て直す */
-  const [playCount, setPlayCount] = useState(0);
-  // 最初はユーザー名だけから形を決め、共有リンクを開いた人にも同じツリーを見せる。
-  // 作り直すたびにシードを変えて、同じ活動データから別の形に育てる
-  const seed = playCount === 0 ? login : `${login}#${playCount}`;
+  /** 形の番号。増やすと、別の形のツリーを最初から育て直す */
+  const [playCount, setPlayCount] = useState(initialShape);
+  // 形の番号は共有リンクにも入れて、リンクを開いた人にも同じ形のツリーを見せる
+  const seed = treeSeed(login, playCount);
   /** 開いているプレゼントと、ポインターが乗っているプレゼントの番号 */
   const [openPresent, setOpenPresent] = useState<number | null>(null);
   const [hoveredPresent, setHoveredPresent] = useState<number | null>(null);
@@ -121,33 +126,35 @@ export function TreeScene({
   }, [lastIndex, playCount]);
 
 
+  const regrow = () => {
+    const next = playCount + 1;
+    setOpenPresent(null);
+    setPlayCount(next);
+    // 読み込み直したり、アドレス欄の URL をコピーしたりしても、同じ形が出るようにする
+    const url = new URL(window.location.href);
+    url.searchParams.set("shape", String(next));
+    window.history.replaceState(null, "", url);
+  };
+
+  // X の投稿画面を開く URL では画像を渡せないので、投稿に入れたリンクのカード（og/route.tsx の画像）でツリーを見せる
+  const shareOnX = () => {
+    const url = new URL(treePath(locale, login, playCount), window.location.origin);
+    window.open(
+      xIntentUrl({ text: shareMessages.text(year), url: url.href }),
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
   const downloadPng = () => {
-    // アニメーションの途中でも、育ちきった木を背景つきで保存する
-    const finished = generateTree({ seed, stats: timeline[lastIndex] });
-    const source = document.createElement("canvas");
-    source.width = TREE_SIZE;
-    source.height = TREE_SIZE;
-    const sourceContext = source.getContext("2d");
-
-    const canvas = document.createElement("canvas");
-    canvas.width = EXPORT_SIZE;
-    canvas.height = EXPORT_SIZE;
-    const context = canvas.getContext("2d");
-    if (!sourceContext || !context) return;
-
-    drawPixels(sourceContext, finished);
-    // 拡大してもドットがぼやけないように補間を切る
-    context.imageSmoothingEnabled = false;
-    context.drawImage(source, 0, 0, EXPORT_SIZE, EXPORT_SIZE);
-    canvas.toBlob((blob) => {
-      if (!blob) return;
+    renderTreePng(seed, timeline[lastIndex]).then((blob) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = `commitmas-tree-${login}.png`;
       link.click();
       URL.revokeObjectURL(url);
-    }, "image/png");
+    }, () => {});
   };
 
   return (
@@ -169,10 +176,7 @@ export function TreeScene({
             type="button"
             aria-label={messages.replay}
             title={messages.replay}
-            onClick={() => {
-              setOpenPresent(null);
-              setPlayCount((count) => count + 1);
-            }}
+            onClick={regrow}
             className={ICON_BUTTON_CLASS}
           >
             <PixelIcon name="replay" className={ICON_CLASS} />
@@ -185,6 +189,15 @@ export function TreeScene({
             className={ICON_BUTTON_CLASS}
           >
             <PixelIcon name="download" className={ICON_CLASS} />
+          </button>
+          <button
+            type="button"
+            aria-label={messages.share}
+            title={messages.share}
+            onClick={shareOnX}
+            className={ICON_BUTTON_CLASS}
+          >
+            <PixelIcon name="share" className={ICON_CLASS} />
           </button>
         </div>
       </header>
@@ -241,6 +254,34 @@ function findBestMonth(days: readonly Day[]): BestMonth {
     }
   }
   return best;
+}
+
+/** アニメーションの途中でも、育ちきった木を背景つきで、ドットを拡大した PNG にする */
+function renderTreePng(seed: string, stats: ActivityStats): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const source = document.createElement("canvas");
+    source.width = TREE_SIZE;
+    source.height = TREE_SIZE;
+    const sourceContext = source.getContext("2d");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = EXPORT_SIZE;
+    canvas.height = EXPORT_SIZE;
+    const context = canvas.getContext("2d");
+    if (!sourceContext || !context) {
+      reject(new Error("canvas is not available"));
+      return;
+    }
+
+    drawPixels(sourceContext, generateTree({ seed, stats }));
+    // 拡大してもドットがぼやけないように補間を切る
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, 0, 0, EXPORT_SIZE, EXPORT_SIZE);
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("failed to encode PNG"))),
+      "image/png",
+    );
+  });
 }
 
 /** 木の絵に、いまのコマのきらめきを重ねて描く */
